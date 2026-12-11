@@ -230,7 +230,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}
    <p class="on">Mornings can feel like a battle.<small>Breakfast, getting dressed, brushing teeth, putting on shoes. Every step is a little tug-of-war.</small></p>
    <p>So we turned them into a card game.<small>Felt cards with Heroes who get things done and Messes who stall. Your family plays together as Team Horse.</small></p>
    <p>Every edge is a number.<small>Count the dots, 1 to 6, like a dice. Up is Zoom, down is Slow, left is Messy, right is Tidy.</small></p>
-   <p>Bigger number wins the card.<small>Captain Sparkle-Brush's Tidy 6 beats the Dawdler's Messy 3, so the Dawdler turns over to Team Horse.</small></p>
+   <p>Bigger number wins the card.<small>Velcro Jet-Boots' Tidy 5 beats Runaway Feet's Messy 4, so Runaway Feet turns over to Team Horse.</small></p>
    <p>Your turn.<small>A 2-minute game for ages 4 to 5, or 3 with a grown-up.</small></p>
   </div>
   <div class="table" id="table"></div>
@@ -1009,14 +1009,14 @@ if(RM)document.documentElement.classList.add('rm');
 
 /* ---------- Story stage ---------- */
 const table=$('table'),story=$('story'),copyPs=[...$('copy').children],cta=$('cta'),hint=$('hint');
-const CAPTAIN=byId(3),DAWDLER=byId(7);
+const CAPTAIN=byId(4),DAWDLER=byId(10); // story capture: #04 Velcro Jet-Boots (Tidy 5) beats #10 Runaway Feet (Messy 4)
 /* Opening: four real routine steps (our felt art + the step name), no card frame. As you scroll they
-   land onto their cards, gather into a pile, and Captain Sparkle-Brush (Brush teeth) comes forward. */
+   land onto their cards, gather into a pile, and Velcro Jet-Boots (Put on shoes) comes forward. */
 const ROUTINES=[[byId(1),'Breakfast'],[byId(2),'Get dressed'],[byId(3),'Brush teeth'],[byId(4),'Put on shoes']];
 const artOf=c=>CANVAS_ART[c.id]||getFeltIllustrationSVG(c.id);
 table.innerHTML=ROUTINES.map(([c,label],i)=>`<div class="cw rt"${c===CAPTAIN?' id="cap"':''}><div class="native"><div class="rt-card">${renderCardFaceHTML(c,'horse')}</div><div class="rt-icon"><div class="rt-art">${artOf(c)}</div><b>${label}</b></div></div></div>`).join('')+
  `<div class="cw flip" id="daw"><div class="native"><div class="fx"><div>${renderCardFaceHTML(DAWDLER,'whale')}</div><div class="front">${renderCardFaceHTML(DAWDLER,'horse')}</div></div></div></div>`+
- `<div class="vs" id="vs">6 &gt; 3</div>`;
+ `<div class="vs" id="vs">5 &gt; 4</div>`;
 const rts=[...table.querySelectorAll('.rt')],cap=$('cap'),daw=$('daw'),vs=$('vs');
 const capCard=()=>cap.querySelector('.rt-card .playing-card'),dawCard=()=>daw.querySelector('.fx>div:first-child .playing-card');
 const cl=(v)=>Math.max(0,Math.min(1,v));
