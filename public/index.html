@@ -77,6 +77,11 @@ a{color:var(--horse)}
 .table{position:relative;animation:rise 1s cubic-bezier(.16,1,.3,1) .2s both}
 @keyframes rise{from{opacity:0;transform:translateY(80px)}}
 .table>.cw{position:absolute;left:50%;top:44%;will-change:transform}
+.rt .rt-card{position:absolute;inset:0;opacity:var(--m,0);transform:scale(calc(.86 + .14*var(--m,0)));transform-origin:50% 50%}
+.rt .rt-icon{position:absolute;inset:0;pointer-events:none}
+.rt .rt-art{position:absolute;left:27px;top:40px;width:200px;height:200px;display:grid;place-items:center;transform:translateY(calc(15px*var(--m,0))) scale(calc(1 - .25*var(--m,0)));opacity:calc(1 - var(--m,0))}
+.rt .rt-art svg{width:100%!important;height:100%!important;display:block}
+.rt .rt-icon b{position:absolute;left:-20px;right:-20px;top:262px;text-align:center;font:700 34px/1.1 Fredoka,sans-serif;color:#FAF6EE;opacity:calc(1 - 1.6*var(--m,0))}
 .flip{perspective:1200px}
 .flip .fx{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.34,1.45,.64,1)}
 .flip .fx>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -222,7 +227,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between}
 <section id="story" aria-label="How the game works">
  <div class="stage">
   <div class="copy" id="copy">
-   <p class="on">Mornings can feel like a battle.<small>Shoes, teeth, breakfast, out of the door. Every step is a little tug-of-war.</small></p>
+   <p class="on">Mornings can feel like a battle.<small>Breakfast, getting dressed, brushing teeth, putting on shoes. Every step is a little tug-of-war.</small></p>
    <p>So we turned them into a card game.<small>Felt cards with Heroes who get things done and Messes who stall. Your family plays together as Team Horse.</small></p>
    <p>Every edge is a number.<small>Count the dots, 1 to 6, like a dice. Up is Zoom, down is Slow, left is Messy, right is Tidy.</small></p>
    <p>Bigger number wins the card.<small>Captain Sparkle-Brush's Tidy 6 beats the Dawdler's Messy 3, so the Dawdler turns over to Team Horse.</small></p>
@@ -1005,12 +1010,15 @@ if(RM)document.documentElement.classList.add('rm');
 /* ---------- Story stage ---------- */
 const table=$('table'),story=$('story'),copyPs=[...$('copy').children],cta=$('cta'),hint=$('hint');
 const CAPTAIN=byId(3),DAWDLER=byId(7);
-table.innerHTML=[0,1,2].map(i=>`<div class="cw" data-b="${i}">${back()}</div>`).join('')+
- `<div class="cw flip" id="cap"><div class="native"><div class="fx"><div>${back().replace('<div class="native">','').replace(/<\/div>$/,'')}</div><div class="front">${renderCardFaceHTML(CAPTAIN,'horse')}</div></div></div></div>`+
+/* Opening: four real routine steps (our felt art + the step name), no card frame. As you scroll they
+   land onto their cards, gather into a pile, and Captain Sparkle-Brush (Brush teeth) comes forward. */
+const ROUTINES=[[byId(1),'Breakfast'],[byId(2),'Get dressed'],[byId(3),'Brush teeth'],[byId(4),'Put on shoes']];
+const artOf=c=>CANVAS_ART[c.id]||getFeltIllustrationSVG(c.id);
+table.innerHTML=ROUTINES.map(([c,label],i)=>`<div class="cw rt"${c===CAPTAIN?' id="cap"':''}><div class="native"><div class="rt-card">${renderCardFaceHTML(c,'horse')}</div><div class="rt-icon"><div class="rt-art">${artOf(c)}</div><b>${label}</b></div></div></div>`).join('')+
  `<div class="cw flip" id="daw"><div class="native"><div class="fx"><div>${renderCardFaceHTML(DAWDLER,'whale')}</div><div class="front">${renderCardFaceHTML(DAWDLER,'horse')}</div></div></div></div>`+
  `<div class="vs" id="vs">6 &gt; 3</div>`;
-const backs=[...table.querySelectorAll('[data-b]')],cap=$('cap'),daw=$('daw'),vs=$('vs');
-const capCard=()=>cap.querySelector('.front .playing-card'),dawCard=()=>daw.querySelector('.fx>div:first-child .playing-card');
+const rts=[...table.querySelectorAll('.rt')],cap=$('cap'),daw=$('daw'),vs=$('vs');
+const capCard=()=>cap.querySelector('.rt-card .playing-card'),dawCard=()=>daw.querySelector('.fx>div:first-child .playing-card');
 const cl=(v)=>Math.max(0,Math.min(1,v));
 const ease=t=>1-Math.pow(1-t,3);
 const seg=(p,a,b)=>ease(cl((p-a)/(b-a)));
@@ -1018,20 +1026,21 @@ const place=(el,x,y,s,r,o)=>{el.style.setProperty('--s',s);el.style.transform=`t
 let lastBeat=-1;
 function drawStory(p){
  const W=table.clientWidth,H=Math.max(table.clientHeight,320);
- const s0=Math.min(.62,(W-40)/(4*254+3*28),(H*.62)/356);
+ const narrow=W<640; // phones: the four routines sit in a 2x2 grid, then gather
+ const s0=narrow?Math.min(.62,(W-40)/(2*254+28),(H*.62)/(2*356+20)):Math.min(.62,(W-40)/(4*254+3*28),(H*.62)/356);
  const s1=Math.min(.95,(H*.7)/356,(W*.44)/254);
- const gap=254*s0+28;
- const b1=1,b2=seg(p,.16,.3),b3=seg(p,.36,.48),b4=seg(p,.58,.68);
- const all=[...backs,cap];
- all.forEach((el,i)=>{
-  const rowX=(i-1.5)*gap,stackX=(i-1.5)*6,x=rowX+(stackX-rowX)*b2;
-  const y=(1-b1)*H*.9,r=(i-1.5)*3*b2;
+ const gap=254*s0+28,vgap=356*s0+20;
+ const m=seg(p,.08,.2),b2=seg(p,.2,.32),b3=seg(p,.36,.48),b4=seg(p,.58,.68);
+ rts.forEach((el,i)=>{
+  el.style.setProperty('--m',m.toFixed(3));
+  const rowX=narrow?((i%2)-.5)*gap:(i-1.5)*gap,rowY=narrow?(Math.floor(i/2)-.5)*vgap:0;
+  const stackX=(i-1.5)*6,x=rowX+(stackX-rowX)*b2,y=rowY*(1-b2);
+  const r=(i-1.5)*3*b2;
   if(el===cap){
    const s=s0+(s1-s0)*b3,w=254*s1;
-   place(el,x*(1-b3)-(w/2+4)*b4,y,s,r*(1-b3),b1);
-  }else place(el,x,y,s0*(1-.3*b3),r,b1*(1-b3));
+   place(el,x*(1-b3)-(w/2+4)*b4,y,s,r*(1-b3),1);
+  }else place(el,x,y,s0*(1-.3*b3),r,1-b3);
  });
- cap.classList.toggle('open',p>.28);
  cap.style.zIndex=3;
  const c=capCard();
  if(c){c.parentElement.classList.add('lit');const L=c.parentElement.classList;
