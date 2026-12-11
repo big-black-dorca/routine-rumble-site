@@ -1,0 +1,16 @@
+# Baseline headers for every response. The site thread may extend this file.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: SAMEORIGIN
+
+# HTML always revalidates so a new deploy shows up at once.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Self-hosted fonts and images: cache for a week (rename files when they change for longer caching).
+/assets/*
+  Cache-Control: public, max-age=604800

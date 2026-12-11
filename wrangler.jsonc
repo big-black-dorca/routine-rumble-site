@@ -1,0 +1,20 @@
+{
+  // Routine Rumble marketing site: static files only, served by Cloudflare Workers static assets.
+  // No Worker script: every request is answered straight from ./public.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "routine-rumble-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    // Unknown paths fall back to index.html (single-page site with #anchors).
+    "not_found_handling": "single-page-application"
+  },
+  // Production hostname. Wrangler creates the proxied DNS record and certificate on deploy.
+  "routes": [
+    { "pattern": "routine-rumble.bigblackdorca.dev", "custom_domain": true }
+  ],
+  // Keep the *.workers.dev URL and per-branch preview URLs for checking PRs before merge.
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": false }
+}
